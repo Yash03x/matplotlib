@@ -1,6 +1,7 @@
 import numpy as np
 from numpy.testing import assert_array_almost_equal
 import pytest
+import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 from matplotlib.testing.decorators import image_comparison
 import matplotlib.transforms as mtransforms
@@ -42,6 +43,21 @@ def test_colormap():
     plt.streamplot(X, Y, U, V, color=U, density=0.6, linewidth=2,
                    cmap="autumn")
     plt.colorbar()
+
+
+@pytest.mark.parametrize("norm, expected", [
+    (mcolors.Normalize(), (0, 4)),
+    (mcolors.LogNorm(), (1, 4)),
+    (mcolors.Normalize(vmin=-1), (-1, 4)),
+    (mcolors.Normalize(vmax=5), (0, 5)),
+    ("log", (1, 4)),
+])
+def test_streamplot_norm(norm, expected):
+    x, y = np.meshgrid(np.arange(3.), np.arange(3.))
+    stream = plt.streamplot(x, y, np.ones_like(x), np.zeros_like(y),
+                            color=x + y, norm=norm, start_points=[[0, 1]])
+    # The color limits should reflect the entire grid, even for a single arrow.
+    assert stream.lines.get_clim() == expected
 
 
 @image_comparison(['streamplot_linewidth.png'], remove_text=True, style='mpl20',

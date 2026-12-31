@@ -7,7 +7,6 @@ import numpy as np
 
 import matplotlib as mpl
 from matplotlib import _api, colorizer, patches
-import matplotlib.colors as mcolors
 import matplotlib.collections as mcollections
 import matplotlib.lines as mlines
 
@@ -226,8 +225,9 @@ def streamplot(axes, x, y, u, v, density=1, linewidth=None, color=None,
                 trajectories.append(t)
 
     if use_multicolor_lines:
-        if norm is None:
-            norm = mcolors.Normalize(color.min(), color.max())
+        norm = colorizer._ensure_norm(norm)
+        # Set limits from the grid before normalizing individual arrow colors.
+        norm.autoscale_None(color)
         cmap = colorizer._ensure_cmap(cmap)
 
     streamlines = []

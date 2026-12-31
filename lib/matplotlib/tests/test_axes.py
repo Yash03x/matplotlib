@@ -3578,6 +3578,17 @@ def test_stackplot():
     ax.set_ylim(0, 70)
 
 
+@pytest.mark.parametrize("baseline", ["zero", "sym", "wiggle", "weighted_wiggle"])
+@check_figures_equal(extensions=['png'])
+def test_stackplot_masked_values(fig_test, fig_ref, baseline):
+    x = np.arange(5)
+    y = ma.masked_equal([1, 2, 99, 4, 5], 99)
+    other = np.ones_like(x)
+    fig_test.subplots().stackplot(x, y, other, other, baseline=baseline)
+    fig_ref.subplots().stackplot(
+        x, [1, 2, np.nan, 4, 5], other, other, baseline=baseline)
+
+
 @image_comparison(['stackplot_test_baseline.png'], remove_text=True,
                   style='_classic_test')
 def test_stackplot_baseline():

@@ -82,7 +82,10 @@ def stackplot(axes, x, *args,
         stacked area plot.
     """
 
-    y = np.vstack(args)
+    # Preserve masks when stacking, then propagate gaps through the cumulative
+    # sum just as for NaNs, including in layers above a missing value.
+    y = np.ma.vstack([np.ma.asarray(a) for a in args])
+    y = cbook._to_unmasked_float_array(y) if np.ma.is_masked(y) else y.data
 
     labels = iter(labels)
     if colors is None:
